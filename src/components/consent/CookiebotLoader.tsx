@@ -32,6 +32,10 @@ export function CookiebotLoader() {
     script.async = true;
     script.setAttribute("data-cbid", COOKIEBOT_CBID);
     script.setAttribute("data-blockingmode", "auto");
+    // Bez pływającej ikonki Cookiebota: na mobile zasłaniała cenę w dolnym pasku
+    // oferty. Zgody zmienia się przyciskiem „Ustawienia cookies” w stopce.
+    // Ten atrybut nadpisuje „widget enabled” z panelu Cookiebota.
+    script.setAttribute("data-widget-enabled", "false");
     document.head.appendChild(script);
   }, []);
 

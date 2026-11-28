@@ -239,6 +239,13 @@ body {
   transition: opacity 800ms ease;
 }
 
+/* Pływający widget Cookiebota (okrągła ikonka w lewym dolnym rogu) jest wyłączony:
+   na mobile zasłaniał cenę w dolnym pasku oferty. Zgody zmienia się przyciskiem
+   „Ustawienia cookies” w stopce (CookieSettingsButton). */
+#CookiebotWidget {
+  display: none !important;
+}
+
 /* Scroll snap on mobile reels */
 .snap-x-strong {
   scroll-snap-type: x mandatory;

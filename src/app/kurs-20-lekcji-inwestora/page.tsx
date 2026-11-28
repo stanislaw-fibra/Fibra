@@ -7,6 +7,7 @@ import { HeroMedia } from "./HeroMedia";
 import { StreamVideo } from "./StreamVideo";
 import { getFreeLesson } from "@/app/kurs/lessons";
 import { Logo } from "@/components/site/Logo";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import bartoszBooks from "../../../public/kurs/bartosz-nosiadek.jpg";
 import bookMockup from "../../../public/kurs/bartosz-nosiadek-zarabianie-uczciwych-pieniedzy.png";
 import bookCta from "../../../public/kurs/ksiazka_cta.png";
@@ -1181,6 +1182,7 @@ export default function Kurs20LekcjiPage() {
                   {label}
                 </a>
               ))}
+              <CookieSettingsButton className="cursor-pointer hover:text-ink-950 transition-colors" />
             </nav>
             <p className="max-w-xl text-[12px] leading-relaxed text-ink-400">
               Grupa Fibra Sp. z o.o. · ul. Rymera 177, 44-310 Radlin · © {new Date().getFullYear()}{" "}

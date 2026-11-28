@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 
 // Compliance / RODO (Grupa Fibra Sp. z o.o., NIP 6423147630).
 // gorodo.pl generuje dokumenty dynamicznie z NIP-u - auto-aktualizacja przy
@@ -156,6 +157,7 @@ export function Footer({ logoHref = "/" }: { logoHref?: string } = {}) {
             <Link href="/cookies" className="hover:text-white transition-colors">
               Cookies
             </Link>
+            <CookieSettingsButton className="cursor-pointer hover:text-white transition-colors" />
           </div>
         </div>
       </div>

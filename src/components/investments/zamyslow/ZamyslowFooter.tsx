@@ -9,6 +9,7 @@ import {
   ZAMYSLOW_AGENT_FALLBACK,
 } from "@/lib/investments/zamyslow-data";
 import { ZamyslowAgentChip } from "@/components/investments/zamyslow/ZamyslowAgentChip";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import {
   useZamyslowExperience,
   ZAMYSLOW_EXPERIENCES,
@@ -201,6 +202,7 @@ export function ZamyslowFooter({
             <Link href="/cookies" className="transition-colors hover:text-white">
               Cookies
             </Link>
+            <CookieSettingsButton className="cursor-pointer transition-colors hover:text-white" />
           </div>
         </div>
       </div>
