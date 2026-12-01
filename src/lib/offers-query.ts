@@ -2,6 +2,7 @@ import "server-only";
 
 import { injectBlockBreaks } from "@/lib/description-blocks";
 import { offerPublishedAt } from "@/lib/offers";
+import { pickOfferDetails } from "@/lib/offer-details";
 import type { Offer, OfferKind } from "@/lib/offers";
 import { getSupabaseAnon } from "@/lib/supabase/server-anon";
 
@@ -230,19 +231,14 @@ function firstRel<T>(x: T | T[] | null | undefined): T | undefined {
   return Array.isArray(x) ? x[0] : x;
 }
 
-/** W bucketcie `agent-photos` Arkadiusz i Justyna mają wersje PNG; stare `photo_url` w bazie mogą wskazywać na `.jpg`. */
+/**
+ * Kiedyś Arkadiusz i Justyna mieli w `agent-photos` wersje PNG i podmienialiśmy tu `.jpg` → `.png`.
+ * Stan bucketu 12.2026: są wyłącznie `.jpg` (PNG zwraca 400), więc podmiana psuła ich zdjęcie
+ * na ofertach. `photo_url` z bazy jest prawidłowy - zostawiamy go bez zmian.
+ */
 function normalizeAgentHeadshotUrl(url: string | null | undefined): string | undefined {
   const u = url?.trim();
-  if (!u) return undefined;
-  const lower = u.toLowerCase();
-  if (!lower.includes("agent-photos")) return u;
-  if (
-    (lower.includes("arkadiusz") && lower.includes("jezusek")) ||
-    (lower.includes("justyna") && lower.includes("polok"))
-  ) {
-    return u.replace(/\.jpg\b/i, ".png");
-  }
-  return u;
+  return u || undefined;
 }
 
 /**
@@ -493,7 +489,9 @@ export function mapOfferRow(row: OfferRow): Offer {
   // Wstaw breaks blokowe „w locie" - istniejące opisy w bazie były zapisywane bez `\n\n`
   // między akapitami, przez co cały tekst lądował w jednym `<p>` (bez nagłówków, bez list).
   // Re-import jest niepotrzebny - naprawiamy przy odczycie tym samym helperem co importer.
-  const desc = injectBlockBreaks(row.description?.trim() || "");
+  // Komentarze HTML z edytora Galactiki (np. `<!--TgQPH…-->`) nie są treścią - bez tego
+  // parser pokazywał je na stronie i w druku jako tekst.
+  const desc = injectBlockBreaks(row.description?.replace(/<!--[\s\S]*?-->/g, "").trim() || "");
   // Excerpt = plain text (tags inline jak <b>/<u>/<i> stripowane), bo to krótki preview
   // pod kafelkami - formatowanie pojawia się dopiero w pełnym opisie oferty.
   // Strip: usuń tagi open/close, zwij kolejne whitespace, weź pierwsze 217 znaków.
@@ -940,7 +938,9 @@ export async function getOfferBySlug(slug: string): Promise<Offer | undefined> {
       row = await fetchOfferRow({ galactica_offer_id: slug });
     }
     if (row) {
-      const withPhoto = await attachAgentPhotoUrlIfMissing(mapOfferRow(row));
+      const mapped = mapOfferRow(row);
+      mapped.details = pickOfferDetails(row.raw_params);
+      const withPhoto = await attachAgentPhotoUrlIfMissing(mapped);
       return attachAgentVideoId(withPhoto);
     }
   } catch (e) {

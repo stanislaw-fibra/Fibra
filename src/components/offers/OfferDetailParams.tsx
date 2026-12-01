@@ -1,47 +1,88 @@
 import type { Offer } from "@/lib/offers";
 import {
-  getOfferExtendedParamItems,
+  getOfferParamGroups,
   highlightFallbackItems,
+  type OfferParamGroup,
   type OfferParamItem,
 } from "@/lib/offer-detail-params";
 
-function ParamCell({ item }: { item: OfferParamItem }) {
+function ParamRow({ item }: { item: OfferParamItem }) {
   return (
-    <div className="rounded-[var(--radius-md)] border border-white/10 bg-ink-950/80 p-5 md:p-6">
-      <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-ink-400">{item.label}</p>
-      {item.href ? (
-        <a
-          href={item.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-2 inline-block font-display text-[17px] md:text-[18px] text-accent-400 hover:text-accent-300 transition-colors"
-        >
-          {item.value}
-        </a>
-      ) : (
-        <p className="mt-2 font-display text-[17px] md:text-[19px] leading-snug text-white">{item.value}</p>
-      )}
+    <div
+      className={`grid grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-x-5 py-1.5 ${item.inSummary ? "lg:hidden" : ""}`}
+    >
+      <dt className="text-[15px] leading-snug text-ink-300">{item.label}</dt>
+      <dd className="text-[15.5px] leading-snug text-white break-words">
+        {item.href ? (
+          <a
+            href={item.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent-400 underline underline-offset-4 decoration-accent-400/40 hover:decoration-accent-400 transition-colors"
+          >
+            {item.value}
+          </a>
+        ) : (
+          item.value
+        )}
+      </dd>
     </div>
   );
 }
 
-export function OfferDetailParams({ offer }: { offer: Offer }) {
-  const extended = getOfferExtendedParamItems(offer);
-  const items = extended.length > 0 ? extended : highlightFallbackItems(offer);
+function ParamGroup({ group }: { group: OfferParamGroup }) {
+  // Grupa złożona wyłącznie z wartości z paska ceny (np. sama pow. działki) znika na desktopie,
+  // żeby nie zostawał nagłówek bez treści.
+  const onlySummary = !group.features?.length && group.items.every((i) => i.inSummary);
+  return (
+    <div className={`break-inside-avoid mb-10 md:mb-12 ${onlySummary ? "lg:hidden" : ""}`}>
+      <h3 className="text-[18px] font-semibold text-white">{group.title}</h3>
+      {group.items.length > 0 && (
+        <dl className="mt-3">
+          {group.items.map((item) => (
+            <ParamRow key={item.label} item={item} />
+          ))}
+        </dl>
+      )}
+      {group.features?.length ? (
+        <ul className="mt-3 space-y-1.5">
+          {group.features.map((f) => (
+            <li key={f} className="text-[15.5px] leading-snug text-white">
+              {f}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
 
-  if (items.length === 0) return null;
+/**
+ * Pełna specyfikacja oferty w grupach (cena i opłaty, lokal, budynek, media, działka, okolica,
+ * wyposażenie). Te same grupy drukuje karta oferty (`/oferty/[slug]/druk`).
+ */
+export function OfferDetailParams({ offer }: { offer: Offer }) {
+  const groups = getOfferParamGroups(offer);
+  const fallback = groups.length ? [] : highlightFallbackItems(offer);
+  if (!groups.length && !fallback.length) return null;
 
   return (
-    <section className="py-14 md:py-20 bg-ink-950 text-ink-100">
+    <section
+      id="parametry"
+      aria-labelledby="parametry-heading"
+      className="scroll-mt-24 py-16 md:py-24 bg-ink-950 text-white"
+    >
       <div className="container-xl">
-        <p className="eyebrow eyebrow-on-dark flex items-center gap-3 mb-6 md:mb-8">
-          <span className="inline-block w-8 h-px bg-accent-400" />
+        <h2 id="parametry-heading" className="font-display fluid-h2 text-white">
           Parametry oferty
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 md:gap-4">
-          {items.map((item, i) => (
-            <ParamCell key={`${item.label}-${i}-${item.value.slice(0, 24)}`} item={item} />
+        </h2>
+        <div className="mt-10 md:mt-12 columns-1 md:columns-2 xl:columns-3 gap-x-14">
+          {groups.map((g) => (
+            <ParamGroup key={g.id} group={g} />
           ))}
+          {fallback.length > 0 && (
+            <ParamGroup group={{ id: "wyrozniki", title: "Wyróżniki", items: [], features: fallback.map((f) => f.value) }} />
+          )}
         </div>
       </div>
     </section>

@@ -3,6 +3,8 @@
  * Docelowo: Galactica + Cloudflare Stream.
  */
 
+import type { OfferDetails } from "@/lib/offer-details";
+
 export type OfferKind = "apartament" | "dom" | "penthouse" | "lokal" | "grunt";
 
 export interface Offer {
@@ -102,6 +104,9 @@ export interface Offer {
   /** Cloudflare Stream ID autoprezentacji agenta (kolumna `agents.cloudflare_video_id`).
    *  Gdy ustawione - na stronie oferty awatar agenta dostaje przycisk Play → popup z filmem. */
   agentVideoId?: string;
+  /** Dodatkowe parametry z Galactiki (whitelist z `raw_params`: czynsz, stan prawny, media…).
+   *  Wypełniane tylko w `getOfferBySlug` - nie ma ich w katalogu ofert. */
+  details?: OfferDetails;
 }
 
 /**

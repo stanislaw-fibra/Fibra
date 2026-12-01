@@ -1,0 +1,446 @@
+/* Karta oferty do druku (A4 pionowo). Na ekranie: podgląd kartek na szarym tle.
+   W druku marginesy daje @page (16 mm, ustawiane w page.tsx), kartki nie mają tła ani
+   paddingu. Obszar strony: 178 × 265 mm.
+
+   Zasady układu:
+   - odstępy tylko ze skali 1, 2, 3, 4, 6, 8, 12, 16 mm; w grupie najwyżej 8 mm, między
+     grupami 12 mm, czyli co najmniej dwa razy więcej niż w środku grupy,
+   - trzy rozmiary pisma na stronie: 30 pt (cena), 20 pt (tytuł, liczby, telefon),
+     10 pt (podpisy i dane), każdy co najmniej półtora raza większy od następnego,
+   - jedna lewa krawędź, linie tylko poziome, bez teł i cieni (wydruk czytelny także bez
+     „grafiki tła”).
+   Na kartce z opisem jeden rozmiar, 10 pt; podtytuły opisu wyróżnia pogrubienie. */
+
+.root {
+  --ink: var(--color-ink-950, #07090c);
+  --muted: var(--color-ink-500, #424d5a);
+  --line: var(--color-ink-200, #c9cfd6);
+  --brand: var(--color-brand-500, #005a94);
+  --ground: var(--color-ink-100, #eceff2);
+  --s: 10pt;
+  --m: 20pt;
+  --l: 30pt;
+  background: var(--ground);
+  color: var(--ink);
+  flex: 1;
+  padding: 0 0 64px;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.sheets {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 16px 0;
+}
+
+.sheet {
+  width: 210mm;
+  max-width: 100%;
+  min-width: 0;
+  padding: 16mm;
+  background: #fff;
+  box-sizing: border-box;
+  font-size: var(--s);
+  line-height: 1.45;
+}
+
+/* Okładka ma stały wymiar - ten sam układ dla każdej oferty. */
+.cover {
+  height: 297mm;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Reset bez specyficzności - nie przebija odstępów ustawionych niżej. */
+:where(.sheet) :where(p, dl, dd, h1) {
+  margin: 0;
+}
+
+.note {
+  display: block;
+  font-size: var(--s);
+  color: var(--muted);
+}
+
+/* --- Okładka ------------------------------------------------------------------- */
+
+.logo {
+  height: 7mm;
+  width: auto;
+  display: block;
+  align-self: flex-start;
+  margin-bottom: 12mm;
+  flex: none;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  border-radius: 2mm;
+  background: var(--ground);
+}
+
+.hero {
+  height: 112mm;
+  flex: none;
+}
+
+.heading {
+  margin-top: 12mm;
+}
+
+.title {
+  font-family: var(--font-display, Georgia, serif);
+  font-weight: 400;
+  font-size: var(--m);
+  /* Przycięcie do 2 linii (overflow: hidden) ucina ogonki ę, p, j przy ciasnej
+     interlinii - Instrument Serif ma długie descendery. 1.25 mieści je w polu linii. */
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-wrap: balance;
+}
+
+.place {
+  margin-top: 2mm;
+  font-size: var(--s);
+  color: var(--muted);
+}
+
+.priceBlock {
+  margin-top: 12mm;
+}
+
+.price {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: var(--l);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.priceBlock .note {
+  margin-top: 1mm;
+}
+
+/* Liczby: osobne pola o równej szerokości, nad nimi jedna linia. Wartość nad podpisem
+   (w kodzie dt przed dd, kolejność odwraca column-reverse). */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 8mm;
+  margin-top: 8mm;
+  padding-top: 4mm;
+  border-top: 0.4mm solid var(--line);
+}
+
+.figure {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.figure dd {
+  font-family: var(--font-display, Georgia, serif);
+  font-size: var(--m);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.figure dt {
+  margin-top: 1mm;
+  color: var(--muted);
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 12mm;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12mm;
+}
+
+.agent {
+  display: flex;
+  align-items: center;
+  gap: 4mm;
+  min-width: 0;
+}
+
+.agentPhoto,
+.agentInitials {
+  width: 16mm;
+  height: 16mm;
+  border-radius: 50%;
+  flex: none;
+  background: var(--ground);
+}
+
+.agentPhoto {
+  object-fit: cover;
+}
+
+.agentInitials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: var(--m);
+}
+
+.agentText {
+  min-width: 0;
+}
+
+.agentName {
+  display: block;
+  font-weight: 600;
+}
+
+.phone {
+  display: block;
+  margin: 0.5mm 0 1mm;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: var(--m);
+  line-height: 1.15;
+  color: var(--brand);
+  white-space: nowrap;
+}
+
+.agentText .note {
+  overflow-wrap: anywhere;
+}
+
+.qr {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2mm;
+  flex: none;
+}
+
+.qrCode {
+  width: 22mm;
+  height: 22mm;
+}
+
+.qrCode svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.qr .note {
+  white-space: nowrap;
+}
+
+/* --- Od drugiej kartki: opis z parametrami, rzut, zdjęcia ------------------------- */
+
+/* Bez stałej wysokości: treść przechodzi na kolejne kartki. Na ekranie kartka ma co
+   najmniej wymiar A4, żeby podgląd wyglądał jak wydruk. */
+.flow {
+  min-height: 297mm;
+}
+
+/* Opis w kolumnie 120 mm (ok. 65 znaków w wierszu, górna granica dla A4 z księgi),
+   parametry obok w wąskiej kolumnie. */
+.withDescription {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46mm;
+  column-gap: 12mm;
+  align-items: start;
+}
+
+/* Interlinia jak w dokumentach A4 z księgi (10,5 pt na 15 pt). */
+.description {
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.descParagraph {
+  margin: 0 0 3mm;
+  orphans: 3;
+  widows: 3;
+}
+
+.descHeading {
+  margin: 6mm 0 2mm;
+  font-size: var(--s);
+  font-weight: 600;
+  line-height: 1.45;
+  break-after: avoid;
+}
+
+.descHeading:first-child {
+  margin-top: 0;
+}
+
+.descList {
+  margin: 0 0 3mm;
+  padding: 0;
+  list-style: none;
+}
+
+.descList li {
+  position: relative;
+  padding-left: 4mm;
+  break-inside: avoid;
+}
+
+.descList li + li {
+  margin-top: 1mm;
+}
+
+.descList li::before {
+  content: "";
+  position: absolute;
+  left: 0.5mm;
+  top: 0.62em;
+  width: 1.2mm;
+  height: 1.2mm;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.description > :last-child {
+  margin-bottom: 0;
+}
+
+/* Parametry: linie tylko poziome. Bez opisu - tabela w dwóch kolumnach czytana od lewej
+   (wiersze w jednym rzędzie siatki mają równą wysokość, więc linie biegną równo). */
+.params {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12mm;
+  border-top: 0.4mm solid var(--line);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 34mm minmax(0, 1fr);
+  gap: 4mm;
+  padding: 3mm 0;
+  border-bottom: 0.4mm solid var(--line);
+  break-inside: avoid;
+}
+
+.row dt {
+  color: var(--muted);
+}
+
+.row dd {
+  overflow-wrap: anywhere;
+}
+
+/* Obok opisu: jedna kolumna, podpis nad wartością. */
+.withDescription .params {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.withDescription .row {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5mm;
+  padding: 2.5mm 0;
+}
+
+/* --- Rzut i zdjęcia (w tym samym ciągu co opis) ------------------------------------ */
+
+.flowPart {
+  margin-top: 12mm;
+}
+
+/* Rzut w swoich proporcjach, od lewej krawędzi. Obrazek się nie dzieli: jeśli nie mieści
+   się na kartce, przechodzi w całości na następną. */
+.plan {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 200mm;
+  break-inside: avoid;
+}
+
+.twoPlans .plan {
+  max-height: 120mm;
+}
+
+.plan + .plan {
+  margin-top: 8mm;
+}
+
+.photoRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4mm;
+  height: 62mm;
+  break-inside: avoid;
+}
+
+.photoRow + .photoRow {
+  margin-top: 4mm;
+}
+
+/* --- Druk ------------------------------------------------------------------------ */
+
+@media print {
+  .root {
+    background: #fff;
+    padding: 0;
+  }
+
+  .sheets {
+    display: block;
+    padding: 0;
+  }
+
+  .sheet {
+    width: auto;
+    max-width: none;
+    padding: 0;
+    break-after: page;
+  }
+
+  .sheet:last-child {
+    break-after: auto;
+  }
+
+  /* 265 mm obszaru strony minus milimetr zapasu, żeby kartka nie wypychała pustej. */
+  .cover {
+    height: 264mm;
+  }
+
+  .flow {
+    min-height: 0;
+  }
+}
+
+/* Na telefonie kartka A4 jest szersza od ekranu - przewijamy podgląd w poziomie,
+   zamiast łamać układ, który ma wyglądać jak wydruk. */
+@media screen and (max-width: 840px) {
+  .root {
+    padding-bottom: 48px;
+  }
+
+  .sheets {
+    gap: 12px;
+    align-items: flex-start;
+    overflow-x: auto;
+    padding: 0 16px;
+  }
+
+  .sheet {
+    max-width: none;
+    flex: none;
+  }
+}

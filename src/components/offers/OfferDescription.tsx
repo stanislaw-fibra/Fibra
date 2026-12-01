@@ -9,7 +9,7 @@
 //   dzięki czemu treści z Galactiki (punkty bez myślników, oddzielone tylko
 //   newline'em) pozostają czytelne - zamiast sklejać się w jeden ciąg.
 
-type Block =
+export type Block =
   | { type: "paragraph"; lines: string[] }
   | { type: "heading"; text: string; number?: string }
   | { type: "list"; items: string[] };
@@ -37,7 +37,7 @@ function looksLikeStandaloneHeading(line: string): boolean {
   return true;
 }
 
-function parseDescription(raw: string): Block[] {
+export function parseDescription(raw: string): Block[] {
   // Bloki oddzielone pustymi liniami. W bloku - linie.
   const rawBlocks = raw
     .split(/\n{2,}/)
@@ -147,7 +147,7 @@ function parseDescription(raw: string): Block[] {
 /** Detekcja inline-tagów (bez flagi /g, żeby `.test()` był stateless). */
 const HAS_INLINE_TAG_RE = /<\s*\/?\s*(b|strong|i|em|u)\b[^>]*>/i;
 
-function hasInlineHtml(line: string): boolean {
+export function hasInlineHtml(line: string): boolean {
   return HAS_INLINE_TAG_RE.test(line);
 }
 
@@ -158,7 +158,7 @@ function hasInlineHtml(line: string): boolean {
  * importu mamy już sanityzację, ale renderujemy też tu - żeby ręczne edycje w panelu
  * nie wprowadziły dziury bezpieczeństwa.
  */
-function sanitizeInlineHtml(line: string): string {
+export function sanitizeInlineHtml(line: string): string {
   let out = line;
   // Strip dangerous containers (na wszelki wypadek).
   out = out.replace(

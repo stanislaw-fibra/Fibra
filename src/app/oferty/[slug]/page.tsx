@@ -13,6 +13,7 @@ import { OfferContactForm } from "@/components/offers/OfferContactForm";
 import { OfferAgentPresentation } from "@/components/offers/OfferAgentPresentation";
 import { OfferDescription } from "@/components/offers/OfferDescription";
 import { OfferDetailParams } from "@/components/offers/OfferDetailParams";
+import { formatPricePerM2 } from "@/lib/offer-detail-params";
 import { RelatedOffersWithPlayback } from "@/components/offers/RelatedOffersWithPlayback";
 import { OfferHeroMedia } from "@/components/offers/OfferHeroMedia";
 import { OfferMatterport } from "@/components/offers/OfferMatterport";
@@ -124,6 +125,7 @@ export default async function OfferPage({
   const gallery = offer.gallery?.length ? offer.gallery : [];
   const fullDesc = offer.fullDescription?.trim();
   const heroStreamId = offer.streamIdLong ?? offer.streamId;
+  const pricePerM2 = formatPricePerM2(offer);
 
   return (
     <>
@@ -132,17 +134,40 @@ export default async function OfferPage({
       <main className="flex-1 pt-[72px] pb-28 md:pb-32">
         <section className="relative pt-5 pb-10 md:pt-9 md:pb-16 border-b border-ink-200/80">
           <div className="container-xl">
-            <nav className="text-[12px] text-ink-500 mb-4 flex items-center gap-1.5 overflow-hidden whitespace-nowrap">
-              <Link href="/" className="shrink-0 hover:text-brand-500 transition-colors">
-                Strona główna
-              </Link>
-              <span aria-hidden className="shrink-0 text-ink-300">/</span>
-              <Link href="/oferty" className="shrink-0 hover:text-brand-500 transition-colors">
-                Oferty
-              </Link>
-              <span aria-hidden className="shrink-0 text-ink-300">/</span>
-              <span className="truncate text-ink-700">{offer.title}</span>
-            </nav>
+            <div className="mb-4 flex items-center gap-4">
+              <nav
+                aria-label="Okruszki"
+                className="min-w-0 flex-1 text-[12px] text-ink-500 flex items-center gap-1.5 overflow-hidden whitespace-nowrap"
+              >
+                <Link href="/" className="shrink-0 hover:text-brand-500 transition-colors">
+                  Strona główna
+                </Link>
+                <span aria-hidden className="shrink-0 text-ink-300">/</span>
+                <Link href="/oferty" className="shrink-0 hover:text-brand-500 transition-colors">
+                  Oferty
+                </Link>
+                <span aria-hidden className="shrink-0 text-ink-300">/</span>
+                <span className="truncate text-ink-700">{offer.title}</span>
+              </nav>
+              {/* Karta do druku: osobna strona A4 w stylu prezentacji (zdjęcia, parametry, opis,
+                  rzut, agent, kod QR). `?drukuj` otwiera od razu okno drukowania. */}
+              <a
+                href={`/oferty/${offer.slug}/druk?drukuj`}
+                target="_blank"
+                rel="noopener"
+                className="shrink-0 -my-1.5 inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[12px] text-ink-500 hover:text-brand-600 focus-visible:outline-2 focus-visible:outline-brand-500 transition-colors"
+              >
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
+                  <path
+                    d="M4.5 6V2.5h7V6M4.5 11.5h-2v-5a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 .5.5v5h-2M4.5 9.5h7v4h-7z"
+                    stroke="currentColor"
+                    strokeWidth="1.2"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                Drukuj ofertę
+              </a>
+            </div>
 
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-start">
               <div
@@ -240,6 +265,9 @@ export default async function OfferPage({
                       <span className="mt-1 block font-display text-[clamp(1.9rem,2.6vw,2.5rem)] leading-none text-ink-950">
                         {priceFormat(offer.priceFrom)}
                       </span>
+                      {pricePerM2 && (
+                        <span className="mt-2 block text-[13px] text-ink-500 tabular-nums">{pricePerM2}</span>
+                      )}
                     </div>
                     <dl className="flex flex-wrap items-end gap-x-7 gap-y-3">
                       <Fact
@@ -335,6 +363,10 @@ export default async function OfferPage({
           </div>
         </section>
 
+        {/* Parametry zaraz po opisie (wcześniej były pod paskiem kontaktu i mało kto do nich
+            docierał - Roman szukał czynszu i ogrzewania). */}
+        <OfferDetailParams offer={offer} />
+
         <section className="py-14 md:py-16 border-b border-ink-200/70 bg-paper">
           <div className="container-xl grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-5">
@@ -400,8 +432,6 @@ export default async function OfferPage({
             </div>
           </div>
         </section>
-
-        <OfferDetailParams offer={offer} />
 
         {offer.youtubeUrl && heroStreamId && (
           <section id="film-prezentacyjny" className="py-16 md:py-24">

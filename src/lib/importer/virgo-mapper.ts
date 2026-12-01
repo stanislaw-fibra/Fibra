@@ -65,6 +65,22 @@ function field(node: VirgoOfferNode, name: string): string | null {
   return attr(node, name) ?? childText(node, name);
 }
 
+// Pole słownikowe, które VIRGO przy kilku wartościach wysyła jako listę:
+//   <Ogrzewanie><lista>gazowe</lista><lista>kominek</lista></Ogrzewanie>
+// `field()` widzi wtedy obiekt bez #text i zwracało "" - ogrzewanie (i materiał, stan)
+// znikało z oferty, choć agent je wpisał. Łączymy wartości przecinkiem.
+function fieldList(node: VirgoOfferNode, name: string): string | null {
+  const v = node[name];
+  if (v && typeof v === "object" && !Array.isArray(v)) {
+    const l = (v as Record<string, unknown>).lista;
+    if (l !== undefined) {
+      const items = (Array.isArray(l) ? l : [l]).map((x) => str(x).trim()).filter(Boolean);
+      if (items.length) return items.join(", ");
+    }
+  }
+  return field(node, name);
+}
+
 // Link wirtualnego spaceru. UWAGA: w feedzie VIRGO `WirtualnaWizytaLink` to NIE jest
 // pole tekstowe, tylko KONTENER z dzieckiem <Url>:
 //   <WirtualnaWizytaLink><Url>https://spacer3d...</Url></WirtualnaWizytaLink>
@@ -330,10 +346,10 @@ export function mapVirgoOffer(
     has_elevator,
     has_air_conditioning: toBool(field(node, "Klimatyzacja")),
     building_material:
-      toText(field(node, "MaterialKonstrukcyjny")) ?? toText(field(node, "TechnologiaBudowlana")),
-    building_state: toText(field(node, "StanBudynku")) ?? toText(field(node, "StanWybudowania")),
-    property_state: toText(field(node, "StanLokaluLista")),
-    heating: toText(field(node, "Ogrzewanie")),
+      toText(fieldList(node, "MaterialKonstrukcyjny")) ?? toText(fieldList(node, "TechnologiaBudowlana")),
+    building_state: toText(fieldList(node, "StanBudynku")) ?? toText(fieldList(node, "StanWybudowania")),
+    property_state: toText(fieldList(node, "StanLokaluLista")),
+    heating: toText(fieldList(node, "Ogrzewanie")),
     kitchen_type: null,
     parking_spaces: toInt(field(node, "IloscMiejscParking")),
     province: toText(field(node, "Wojewodztwo")),
